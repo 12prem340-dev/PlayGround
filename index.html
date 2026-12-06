@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#07080d" />
+<meta name="description" content="APEX STREET — an open-world night city driving game. Free roam, drift, customize and own the streets." />
+<title>APEX STREET — Open World Driving</title>
+<link rel="preload" href="assets/fonts/bebas.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/rajdhani-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.js",
+  "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+
+  <!-- screen treatment -->
+  <div class="screen-fx">
+    <div class="fx-vignette"></div>
+    <div class="fx-grain"></div>
+    <div class="fx-speed" id="speedfx"></div>
+    <div class="fx-flash" id="flashfx"></div>
+  </div>
+
+  <!-- loading -->
+  <div id="loader" class="loader">
+    <div class="loader-inner">
+      <div class="loader-mark"><span>APEX</span><em>STREET</em></div>
+      <div class="loader-bar"><i id="loader-fill"></i></div>
+      <div class="loader-status"><span id="loader-label">INITIALIZING ENGINE</span><span id="loader-pct">0%</span></div>
+    </div>
+    <div class="loader-foot">NIGHT CITY // OPEN WORLD DRIVING</div>
+  </div>
+
+  <!-- ================= TITLE ================= -->
+  <section id="title" class="title">
+    <header class="title-top">
+      <div class="brand">
+        <div class="brand-mark">A<span>/</span>S</div>
+        <div class="brand-text">APEX STREET<small>OPEN WORLD DRIVING</small></div>
+      </div>
+      <div class="title-topright">
+        <div class="live-chip"><i></i> LIVE CITY</div>
+        <div class="title-clock"><span id="title-time">18:40</span><small id="title-weather">LIGHT RAIN</small></div>
+        <button class="icon-btn" id="btn-title-audio" aria-label="Sound">
+          <svg viewBox="0 0 24 24" class="ic-sound"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zm-2.5-8v2a7 7 0 0 1 0 12v2a9 9 0 0 0 0-16z"/></svg>
+          <svg viewBox="0 0 24 24" class="ic-mute hidden"><path d="M4 9v6h4l5 4V5L8 9H4zm13.6 3 2.9-2.9-1.4-1.4-2.9 2.9-2.9-2.9-1.4 1.4 2.9 2.9-2.9 2.9 1.4 1.4 2.9-2.9 2.9 2.9 1.4-1.4-2.9-2.9z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="title-main">
+      <div class="title-kicker"><i></i> WELCOME TO NIGHT CITY</div>
+      <h1 class="hero-title">
+        <span class="ht-apex">APEX</span>
+        <span class="ht-street">STREET</span>
+      </h1>
+      <p class="hero-sub">The city is yours after dark. Chase the redline, chain drifts and build the ride that owns every block.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="btn-start">
+          <span>START DRIVING</span>
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="btn btn-ghost" id="btn-garage-title">
+          <svg viewBox="0 0 24 24"><path d="M4 21V9l8-6 8 6v12h-6v-7h-4v7H4z"/></svg>
+          <span>GARAGE</span>
+        </button>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-block"><b>1.1 KM²</b><span>OPEN CITY</span></div>
+        <div class="meta-sep"></div>
+        <div class="meta-block"><b>06</b><span>SPORTS CARS</span></div>
+        <div class="meta-sep"></div>
+        <div class="meta-block"><b>24H</b><span>DAY / NIGHT</span></div>
+        <div class="meta-sep"></div>
+        <div class="meta-block"><b>∞</b><span>FREE ROAM</span></div>
+      </div>
+    </div>
+
+    <div class="title-bottom">
+      <div class="hint-row">
+        <span class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> DRIVE</span>
+        <span class="hint"><kbd>SPACE</kbd> HANDBRAKE</span>
+        <span class="hint"><kbd>C</kbd> CAMERA</span>
+        <span class="hint"><kbd>G</kbd> GARAGE</span>
+      </div>
+      <div class="title-credit">NIGHT CITY · SECTOR 09 <span>BUILD 2.6</span></div>
+    </div>
+    <div class="title-side">DROP<br>THE<br>HAMMER</div>
+  </section>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top-left">
+      <div class="district">
+        <div class="district-arrow">▲</div>
+        <div><b id="hud-district">DOWNTOWN</b><span id="hud-time">18:40 · LIGHT RAIN</span></div>
+      </div>
+      <div class="cred-pill"><span class="cred-dot"></span> STREET CRED <b id="hud-cred">0/12</b></div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="cash"><span>$</span><b id="hud-cash">12,500</b></div>
+      <div class="hud-btns">
+        <button class="hud-btn" id="btn-camera" title="Camera (C)">
+          <svg viewBox="0 0 24 24"><path d="M4 6h3l1.5-2h7L17 6h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm8 3.5A4.5 4.5 0 1 0 12 18a4.5 4.5 0 0 0 0-9zm0 2A2.5 2.5 0 1 1 12 16a2.5 2.5 0 0 1 0-5z"/></svg>
+        </button>
+        <button class="hud-btn" id="btn-garage" title="Garage (G)">
+          <svg viewBox="0 0 24 24"><path d="M4 21V9l8-6 8 6v12h-6v-7h-4v7H4z"/></svg>
+        </button>
+        <button class="hud-btn" id="btn-pause" title="Menu (ESC)">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="drift-readout" id="drift-readout">
+      <div class="drift-label">DRIFT</div>
+      <div class="drift-score"><b id="drift-score">0</b><span id="drift-mult">x1.0</span></div>
+      <div class="drift-bar"><i id="drift-bar-fill"></i></div>
+      <div class="drift-bank">BANKED <b id="drift-banked">$0</b></div>
+    </div>
+
+    <div class="objective" id="objective">
+      <span class="obj-diamond"></span>
+      <div><b>STREET CRED</b><span>Collect the glowing cred chips across the city</span></div>
+    </div>
+
+    <div class="minimap-wrap">
+      <canvas id="minimap" width="320" height="320"></canvas>
+      <div class="minimap-ring"></div>
+      <div class="minimap-n">N</div>
+      <div class="minimap-label" id="minimap-label">DOWNTOWN</div>
+    </div>
+
+    <div class="speedo">
+      <svg viewBox="0 0 240 150" class="speedo-arc">
+        <defs>
+          <linearGradient id="arcGrad" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stop-color="#42f5c8"/>
+            <stop offset="55%" stop-color="#ffd34a"/>
+            <stop offset="100%" stop-color="#ff4b2b"/>
+          </linearGradient>
+          <filter id="arcGlow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <path class="arc-bg" d="M 24 138 A 96 96 0 1 1 216 138" />
+        <path class="arc-fill" id="rpm-arc" d="M 24 138 A 96 96 0 1 1 216 138" />
+        <g class="ticks" id="speedo-ticks"></g>
+      </svg>
+      <div class="speedo-core">
+        <div class="gear" id="hud-gear">N</div>
+        <div class="speed"><b id="hud-speed">0</b><span>KM/H</span></div>
+        <div class="rpm-label"><i id="rpm-dot"></i><span id="hud-rpm">0</span> RPM</div>
+      </div>
+      <div class="car-tag"><span id="hud-car">VANTAGE GT</span><i id="hud-mode">RWD</i></div>
+    </div>
+
+    <div class="hud-hints" id="desktop-hints">
+      <span><kbd>SPACE</kbd> DRIFT</span>
+      <span><kbd>C</kbd> CAMERA</span>
+      <span><kbd>G</kbd> GARAGE</span>
+      <span><kbd>N</kbd> TIME</span>
+    </div>
+
+    <button class="look-btn" id="btn-look" title="Look back">LOOK BACK</button>
+  </div>
+
+  <!-- ================= TOUCH CONTROLS ================= -->
+  <div id="touch" class="touch hidden">
+    <div class="steer-side">
+      <button class="steer-btn" data-steer="left" aria-label="Steer left">
+        <svg viewBox="0 0 24 24"><path d="M16.5 4 8 12l8.5 8 1.6-1.6L11.2 12l6.9-6.4z"/></svg>
+      </button>
+      <button class="steer-btn" data-steer="right" aria-label="Steer right">
+        <svg viewBox="0 0 24 24"><path d="M7.5 4 6 5.6 12.8 12 6 18.4 7.5 20l8.5-8z"/></svg>
+      </button>
+    </div>
+    <div class="pedal-side">
+      <button class="pedal pedal-brake" data-pedal="brake" aria-label="Brake">
+        <span>BRAKE</span>
+      </button>
+      <button class="pedal pedal-gas" data-pedal="gas" aria-label="Accelerate">
+        <span>GAS</span>
+        <svg viewBox="0 0 24 24"><path d="M6 18V6l12 6z"/></svg>
+      </button>
+      <button class="handbrake" data-pedal="hand" aria-label="Handbrake"><span>HB</span></button>
+    </div>
+    <div class="touch-extra">
+      <button id="btn-touch-cam" class="touch-mini">CAM</button>
+      <button id="btn-touch-garage" class="touch-mini">GARAGE</button>
+    </div>
+  </div>
+
+  <!-- ================= GARAGE ================= -->
+  <section id="garage" class="garage hidden">
+    <div class="garage-head">
+      <div>
+        <div class="garage-kicker">SECTOR 09 // CUSTOM SHOP</div>
+        <h2>THE GARAGE</h2>
+      </div>
+      <div class="garage-head-right">
+        <div class="cash"><span>$</span><b id="garage-cash">12,500</b></div>
+        <button class="btn btn-ghost btn-sm" id="btn-garage-exit">EXIT GARAGE <kbd>G</kbd></button>
+      </div>
+    </div>
+
+    <div class="garage-car-info">
+      <span class="gci-kicker">CURRENT BUILD</span>
+      <div class="gci-name" id="garage-car-name">VANTAGE GT</div>
+      <div class="gci-class" id="garage-car-class">SPORTS · RWD</div>
+      <div class="stat-bars" id="garage-stats">
+        <div class="stat"><span>POWER</span><i><b style="width:72%"></b></i><em>620</em></div>
+        <div class="stat"><span>GRIP</span><i><b style="width:78%"></b></i><em>78</em></div>
+        <div class="stat"><span>TOP SPEED</span><i><b style="width:80%"></b></i><em>318</em></div>
+      </div>
+    </div>
+
+    <div class="garage-panel">
+      <div class="garage-tabs">
+        <button class="gtab active" data-tab="cars">CARS</button>
+        <button class="gtab" data-tab="paint">PAINT</button>
+        <button class="gtab" data-tab="wheels">WHEELS</button>
+        <button class="gtab" data-tab="style">STYLE</button>
+      </div>
+      <div class="garage-content">
+        <div class="tab-page active" data-page="cars">
+          <div class="page-title">SELECT YOUR MACHINE <span id="car-count">1 / 6</span></div>
+          <div id="car-list" class="car-list"></div>
+        </div>
+        <div class="tab-page" data-page="paint">
+          <div class="page-title">FINISH <span>LIVE PREVIEW</span></div>
+          <div class="swatch-grid" id="paint-list"></div>
+          <div class="page-title sub">RIM FINISH</div>
+          <div class="mini-swatches" id="rim-list"></div>
+        </div>
+        <div class="tab-page" data-page="wheels">
+          <div class="page-title">RIM STYLE <span>FORGED</span></div>
+          <div class="option-grid" id="rim-style-list"></div>
+          <div class="page-title sub">CALIPERS</div>
+          <div class="mini-swatches" id="caliper-list"></div>
+        </div>
+        <div class="tab-page" data-page="style">
+          <div class="page-title">AERO &amp; LIGHTING</div>
+          <div class="option-grid" id="spoiler-list"></div>
+          <div class="page-title sub">WINDOW TINT</div>
+          <div class="segmented" id="tint-list"></div>
+          <div class="page-title sub">UNDERGLOW</div>
+          <div class="mini-swatches" id="neon-list"></div>
+          <button class="neon-toggle" id="neon-toggle"><i></i><span>UNDERGLOW OFF</span></button>
+        </div>
+      </div>
+      <div class="garage-foot">
+        <div class="garage-tip"><span>◎</span> Drag to orbit · Scroll to zoom</div>
+        <button class="btn btn-primary btn-sm" id="btn-garage-drive"><span>HIT THE STREETS</span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PAUSE / MENU ================= -->
+  <section id="pause" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="pause-card">
+      <div class="modal-kicker">GAME PAUSED</div>
+      <h2>TAKE A BREATH</h2>
+      <div class="pause-stats">
+        <div><span>SESSION CASH</span><b id="pause-session">$0</b></div>
+        <div><span>TOP SPEED</span><b id="pause-topspeed">0 KM/H</b></div>
+        <div><span>BEST DRIFT</span><b id="pause-bestdrift">$0</b></div>
+        <div><span>CRED FOUND</span><b id="pause-cred">0/12</b></div>
+      </div>
+      <div class="pause-menu">
+        <button class="btn btn-primary" id="btn-resume"><span>RESUME DRIVING</span></button>
+        <button class="btn btn-ghost" id="btn-pause-garage">GARAGE</button>
+        <button class="btn btn-ghost" id="btn-settings">SETTINGS</button>
+        <button class="btn btn-ghost" id="btn-restart">RESET CAR</button>
+        <button class="btn btn-ghost" id="btn-title">MAIN MENU</button>
+      </div>
+      <div class="pause-foot">APEX STREET v2.6 · NIGHT CITY</div>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="settings" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="settings-card">
+      <div class="settings-head">
+        <div><div class="modal-kicker">SYSTEM</div><h2>SETTINGS</h2></div>
+        <button class="icon-btn close" id="btn-settings-close">✕</button>
+      </div>
+      <div class="settings-grid">
+        <div class="setting">
+          <label>GRAPHICS</label>
+          <div class="segmented" id="set-quality">
+            <button data-v="low">LOW</button><button data-v="medium">MEDIUM</button><button data-v="high">HIGH</button>
+          </div>
+        </div>
+        <div class="setting">
+          <label>CAMERA SHAKE</label>
+          <div class="segmented" id="set-shake">
+            <button data-v="0">OFF</button><button data-v="1">ON</button>
+          </div>
+        </div>
+        <div class="setting">
+          <label>MASTER VOLUME</label>
+          <input type="range" id="set-volume" min="0" max="100" value="70">
+        </div>
+        <div class="setting">
+          <label>TOUCH CONTROLS</label>
+          <div class="segmented" id="set-touch">
+            <button data-v="auto">AUTO</button><button data-v="on">ON</button><button data-v="off">OFF</button>
+          </div>
+        </div>
+        <div class="setting">
+          <label>TIME OF DAY</label>
+          <div class="segmented" id="set-time">
+            <button data-v="8.5">MORNING</button><button data-v="13">NOON</button><button data-v="18.7">DUSK</button><button data-v="22.5">NIGHT</button>
+          </div>
+        </div>
+        <div class="setting">
+          <label>WEATHER</label>
+          <div class="segmented" id="set-weather">
+            <button data-v="clear">CLEAR</button><button data-v="rain">RAIN</button><button data-v="storm">STORM</button>
+          </div>
+        </div>
+      </div>
+      <div class="settings-foot">Optimized for Android · Adaptive resolution · 60 FPS target</div>
+    </div>
+  </section>
+
+  <!-- garage light helper -->
+  <div id="garage-fade" class="garage-fade hidden"></div>
+
+  <!-- toasts / popups -->
+  <div id="toasts" class="toasts"></div>
+  <div id="popups" class="popups"></div>
+
+  <div id="rotate-hint" class="rotate-hint">
+    <div class="rotate-icon">▭</div>
+    <b>ROTATE YOUR DEVICE</b>
+    <span>APEX STREET is best in landscape</span>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
